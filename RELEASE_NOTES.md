@@ -1,18 +1,19 @@
-# Climentrium 0.2.0
-
-First release under the name Climentrium (formerly AstraLauncher).
+# Climentrium 0.3.0
 
 ## New
-- Linux builds (`.deb` and `.tar.gz`)
-- New logo and Windows-style design with light and dark mode
-- Home screen with server stats
-- One-click playit.gg setup
-- Server options, duplicate and delete
-- Plugin cards with pictures and download counts
-- Automatic backup when a server stops
+- Android remote app
+- Setup wizard with RAM and storage sliders
+- Custom server jars with type detection
+- Local IP address, server groups, start all
+- Player list updates every minute
+- New dark design
+
+## Fixed
+- Servers no longer share a port
+- Plugin search filters for plugins only
+- Added a fix for text boxes that sometimes ignored typing
+- Notice when software does not work with one-click playit
 
 ## Known limits
-- Early release: the Windows build and live playit tunnels are untested
-- Java must be installed separately
-- Plugins, playit and Bedrock need Paper or Purpur
-- x86-64 only
+- The Android app controls your PC; it does not host servers
+- Tested only partly: no live server, playit tunnel or real phone yet

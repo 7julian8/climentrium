@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Climentrium Remote</title>
+<style>body{font:16px system-ui;background:#0d1017;color:#eef1f8;padding:16px}div{background:#171c28;border-radius:14px;padding:14px;margin:10px 0}button,input{font:inherit;border:0;border-radius:8px;padding:10px 16px;margin:4px}</style>
+<h2>Climentrium</h2><input id="pin" placeholder="Code from your PC"><button onclick="save()">Connect</button><main></main>
+<script>
+pin.value=localStorage.pin||''
+const save=()=>{localStorage.pin=pin.value.trim();load()}
+async function load(q='',method='GET'){if(!localStorage.pin)return
+ const m=document.querySelector('main');try{const r=await fetch('/api'+q,{method,headers:{'x-pin':localStorage.pin}});if(!r.ok)throw 0
+ m.replaceChildren(...(await r.json()).map(s=>{const d=document.createElement('div'),b=document.createElement('button');d.textContent=`${s.name}: ${s.running?'running, '+s.players.length+' online':'stopped'} · ${s.address}`;b.textContent=s.running?'Stop':'Start';b.onclick=()=>load(`?a=${s.running?'stop':'start'}&n=${encodeURIComponent(s.name)}`,'POST');d.append(document.createElement('br'),b);return d}))}catch{delete localStorage.pin;m.textContent='Could not connect. Check the code and turn Phone remote on again.'}}
+load();setInterval(load,10000)
+</script>

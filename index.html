@@ -11,6 +11,10 @@ nav button{display:block;width:100%;margin:2px 0;text-align:left;background:none
 .sub{color:var(--sub)}.big{font-size:28px;font-weight:600}img.i{width:48px;height:48px;border-radius:8px}label{display:block;margin:8px 0}
 pre,textarea{width:100%;height:45vh;overflow:auto;white-space:pre-wrap;background:var(--card);padding:12px;font-family:"Cascadia Mono",Consolas,monospace}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:420px;padding:24px}dialog::backdrop{background:#0007}
+:root{--bg:#0d1017;--card:#171c28;--line:#2a3245;--ink:#eef1f8;--sub:#98a3b8;--acc:#6ea8ff;--on:#07111f;color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1c2a4a,transparent),#0d1017;color-scheme:dark}nav{background:#0a0d13cc;border-right:1px solid var(--line)}
+.card{border-radius:14px;box-shadow:0 10px 30px #0006;transition:.2s}.grid>.card:hover{transform:translateY(-3px);border-color:var(--acc)}button,input,select{border-radius:8px;padding:8px 14px;transition:.15s}
+.p{background:linear-gradient(135deg,#6ea8ff,#8b7bff);border:0;font-weight:600}input[type=range]{width:100%;padding:0}.warn{border:1px solid #e5a53a;color:#ffcf73;border-radius:8px;padding:8px 12px;margin:8px 0}
 </style><nav></nav><main></main><dialog></dialog>
 <script>
 const $=s=>document.querySelector(s),logs={},seen={};let cur,tab='Overview',dir=''
@@ -23,19 +27,37 @@ const mb=b=>b>1e9?(b/1e9).toFixed(1)+' GB':Math.round(b/1e6)+' MB'
 const go=(s,t='Overview')=>{cur=s;tab=t;dir='';return s?show():home()}
 async function nav(){const l=await call('list'),item=(t,f,on)=>btn(t,f,on?'on':'')
  $('nav').replaceChildren(el('p',{},el('img',{src:'icon.png',width:28,align:'middle'}),' Climentrium'),item('Home',()=>go(),!cur),item('New server',create),...l.map(s=>item((s.running?'● ':'○ ')+s.name,()=>go(s),cur?.name===s.name)));return l}
+const NOPLAYIT='playit one-click setup will not work with this software. It needs a Paper, Purpur or other Bukkit-based server.'
+const slider=(label,val,max,rec,safe,unit)=>{const i=el('input',{type:'range',min:1,max,value:val}),out=txt(''),up=()=>{out.textContent=`${label}: ${i.value} ${unit}. Recommended ${rec}, safe up to ${safe}.`+(+i.value>safe?' Too high for this PC.':'');out.className=+i.value>safe?'warn':''};i.addEventListener('input',up);up();return{i,box:el('label',{},out,i)}}
+const resources=async(ram,disk)=>{const y=await call('system'),rs=Math.max(1,y.ram-3),ds=Math.max(1,y.disk-10)
+ return[slider('RAM',ram||Math.min(8,Math.max(2,Math.round(y.ram/4))),y.ram,Math.min(8,Math.max(2,Math.round(y.ram/4)))+' GB',rs,'GB'),slider('Storage budget',disk||Math.min(10,ds),Math.max(1,y.disk),Math.min(10,ds)+' GB',ds,'GB')]}
+async function startAll(l){const y=await call('system'),off=l.filter(s=>!s.running),need=l.reduce((a,s)=>a+s.ram,0)
+ if(need>y.ram-3&&!await pop(`These servers need ${need} GB of your ${y.ram} GB RAM. Start anyway?`,'Start','Cancel'))return
+ for(const s of off)await call('start',s.name);home()}
 async function home(){cur=null;const l=await nav(),stat=(k,v)=>el('div',{className:'card'},txt(k,'sub'),txt(v,'big'))
+ const card=s=>el('div',{className:'card'},txt(s.name,'','h3'),txt((s.kind||s.type)+' '+s.version+', '+s.ram+' GB RAM','sub'),txt(s.running?'● Running, '+s.players.length+' online':'○ Stopped'),txt(s.address||'Port '+s.port,'sub'),s.size>(s.disk||10)*1e9?txt('Over storage budget','warn'):'',btn('Manage',()=>go(s),'p'),btn(s.running?'Stop':'Start',async()=>{await(s.running?call('cmd',s.name,'stop'):call('start',s.name));home()}))
+ const groups=[...new Set(l.map(s=>s.group||''))].sort()
  $('main').replaceChildren(txt('Your servers','','h1'),el('div',{className:'grid'},stat('Running',l.filter(s=>s.running).length+' of '+l.length),stat('Players online',l.reduce((a,s)=>a+s.players.length,0)),stat('Disk used',mb(l.reduce((a,s)=>a+s.size,0)))),
-  el('div',{className:'grid'},...l.map(s=>el('div',{className:'card'},txt(s.name,'','h3'),txt(s.type+' '+s.version+', '+s.ram+' GB RAM','sub'),txt(s.running?'Running, '+s.players.length+' online':'Stopped'),txt(s.address||'No public address yet','sub'),btn('Manage',()=>go(s),'p'),btn(s.running?'Stop':'Start',async()=>{await(s.running?call('cmd',s.name,'stop'):call('start',s.name));home()})))),l.length?'':btn('Create your first server',create,'p'))}
+  btn('Turn all servers on',()=>startAll(l),'p'),btn('Phone remote',async()=>{const r=await call('remote',true);if(!await pop(`On your phone (same Wi-Fi) open ${r.url} and enter code ${r.pin}. Only use this on a network you trust.`,'Keep on','Turn off'))call('remote',false)}),
+  ...groups.flatMap(g=>{const m=l.filter(s=>(s.group||'')===g);return[g?el('h2',{},g+' ',btn('Start group',()=>startAll(m))):'',el('div',{className:'grid'},...m.map(card))]}),l.length?'':btn('Create your first server',create,'p'))}
 async function create(){cur={name:''};await nav()
- const name=el('input',{placeholder:'Server name'}),type=el('select',{},...['paper','purpur','fabric','vanilla'].map(x=>el('option',{textContent:x}))),ver=el('select'),ram=el('input',{type:'number',value:4,min:1}),eula=el('input',{type:'checkbox'})
- type.onchange=async()=>{ver.replaceChildren();const t=type.value,v=await call('versions',t);if(t===type.value)ver.replaceChildren(...v.map(x=>el('option',{textContent:x})))}
- $('main').replaceChildren(txt('New server','','h1'),el('div',{className:'card'},name,type,ver,el('label',{},'RAM in GB ',ram),el('label',{},eula,' I accept the Minecraft EULA (aka.ms/MinecraftEULA)'),btn('Create server',async()=>{const n=name.value;await call('create',{name:n,type:type.value,version:ver.value,ram:ram.value,eula:eula.checked});go((await call('list')).find(s=>s.name===n))},'p')));type.onchange()}
-async function show(){const l=await nav(),s=l.find(x=>x.name===cur.name);if(!s)return home();cur=s;const n=s.name,body=el('div',{className:'card'}),plug=['paper','purpur'].includes(s.type)
+ const name=el('input',{placeholder:'Server name'}),group=el('input',{placeholder:'Group (optional)'}),type=el('select',{},...['paper','purpur','fabric','vanilla','custom'].map(x=>el('option',{textContent:x}))),ver=el('select'),own=el('input',{placeholder:'Minecraft version (optional)'}),eula=el('input',{type:'checkbox'}),note=el('div'),[ram,disk]=await resources();let jar,step=0
+ const warn=()=>{const bad=type.value==='custom'?jar&&!jar.playit:['fabric','vanilla'].includes(type.value);note.replaceChildren(jar&&type.value==='custom'?txt('Detected: '+jar.kind):'',bad?txt(NOPLAYIT,'warn'):'')}
+ const choose=btn('Choose jar file',async()=>{jar=await call('pick')||jar;warn()})
+ type.onchange=async()=>{const t=type.value,c=t==='custom';ver.hidden=c;own.hidden=choose.hidden=!c;warn();if(c)return;ver.replaceChildren();const v=await call('versions',t);if(t===type.value)ver.replaceChildren(...v.map(x=>el('option',{textContent:x})))}
+ const pages=[['Name your server',name,group],['Choose software',type,ver,own,choose,note],['Resources',ram.box,disk.box,txt('The storage budget warns you; it does not block writes.','sub')],['Finish',el('label',{},eula,' I accept the Minecraft EULA (aka.ms/MinecraftEULA)')]]
+ const box=el('div',{className:'card'}),draw=()=>box.replaceChildren(txt('Step '+(step+1)+' of 4','sub'),...pages[step].map((x,i)=>i?x:txt(x,'','h2')),el('p',{},step?btn('Back',()=>{step--;draw()}):'',btn(step<3?'Next':'Create server',async()=>{
+  if(step===0&&!/^[\w-]{1,32}$/.test(name.value))return pop('Use letters, numbers, - or _ for the name')
+  if(step===1&&(type.value==='custom'?!jar:!ver.value))return pop(type.value==='custom'?'Choose a jar file first':'Wait for the version list')
+  if(step<3){step++;return draw()}
+  const n=name.value,c=type.value==='custom';await call('create',{name:n,type:type.value,version:c?own.value.trim():ver.value,ram:ram.i.value,disk:disk.i.value,group:group.value.trim(),eula:eula.checked,kind:c?jar.kind:'',playitOk:c&&jar.playit});go((await call('list')).find(s=>s.name===n))},'p')))
+ $('main').replaceChildren(txt('New server','','h1'),box);draw();type.onchange()}
+async function show(){const l=await nav(),s=l.find(x=>x.name===cur.name);if(!s)return home();cur=s;const n=s.name,body=el('div',{className:'card'}),plug=s.canPlayit,ip=(await call('system')).ip
  $('main').replaceChildren(txt(n,'','h1'),btn('Start',async()=>{await call('start',n);show()},'p'),btn('Stop',()=>call('cmd',n,'stop')),btn('Restart',async()=>{await call('cmd',n,'stop');const t=setInterval(async()=>{if(!(await call('list')).find(x=>x.name===n)?.running){clearInterval(t);await call('start',n);if(cur?.name===n)show()}},2000)}),
   el('p',{},...['Overview','Console','Files','Plugins','Players','Options'].map(t=>btn(t,()=>{tab=t;dir='';show()},t===tab?'p':''))),body)
- if(tab==='Overview'){body.append(txt(s.running?'Running for '+Math.floor((Date.now()-s.since)/60000)+' min':'Stopped','big'),txt(s.type+' '+s.version+', '+s.ram+' GB RAM, '+mb(s.size),'sub'),txt('Online: '+(s.players.join(', ')||'nobody')),txt('Public address','','h3'),txt(s.address||(s.playit?'Waiting for playit. Start the server and approve the link.':'Not set up'),'big'))
+ if(tab==='Overview'){body.append(txt(s.running?'Running for '+Math.floor((Date.now()-s.since)/60000)+' min':'Stopped','big'),txt(s.type+' '+s.version+', '+s.ram+' GB RAM, '+mb(s.size),'sub'),txt('Online: '+(s.players.join(', ')||'nobody')),txt('Local address (same Wi-Fi)','','h3'),txt(ip+':'+s.port,'big'),btn('Copy local address',()=>navigator.clipboard.writeText(ip+':'+s.port)),txt('Public address','','h3'),txt(s.address||(s.playit?'Waiting for playit. Start the server and approve the link.':'Not set up'),'big'))
   if(s.address)body.append(btn('Copy address',()=>navigator.clipboard.writeText(s.address)))
-  if(!plug)body.append(txt('One-click playit needs a Paper or Purpur server.','sub'))
+  if(!plug)body.append(txt(NOPLAYIT,'warn'))
   else if(!s.playit)body.append(btn('Go public with playit',async()=>{await call('playit',n);if(s.running)await pop('playit is installed. Restart the server to get your link.');else{await call('start',n);tab='Console'}show()},'p'))
   body.append(el('p',{},btn('Back up world',async()=>{await call('backup',n);pop('World backed up')}),btn('Open folder',()=>call('open',n))))}
  if(tab==='Console'){const c=el('input',{placeholder:'Type a command, press Enter',style:'width:100%',onkeydown:async e=>{if(e.key==='Enter'){await call('cmd',n,c.value);c.value=''}}});body.append(el('pre',{id:'con',textContent:logs[n]||''}),c);$('#con').scrollTop=1e9}
@@ -48,11 +70,13 @@ async function show(){const l=await nav(),s=l.find(x=>x.name===cur.name);if(!s)r
  if(tab==='Players'){const p=el('input',{placeholder:'Player name'});body.append(txt('Online: '+(s.players.join(', ')||'nobody')),p,...[['Op','op'],['Remove op','deop'],['Allow','whitelist add'],['Kick','kick'],['Ban','ban'],['Unban','pardon']].map(([t,c])=>btn(t,async()=>{await call('cmd',n,c+' '+p.value);tab='Console';show()})))}
  if(tab==='Options'){const v=await call('props',n),f={},field=(k,label,d,opts)=>{const i=opts?el('select',{},...opts.map(o=>el('option',{textContent:o}))):el('input');i.value=v[k]??d;f[k]=i;body.append(el('label',{},label+' ',i))},yn=['false','true']
   field('motd','Server message','A Minecraft Server');field('max-players','Max players','20');field('difficulty','Difficulty','easy',['peaceful','easy','normal','hard']);field('gamemode','Game mode','survival',['survival','creative','adventure','spectator']);field('hardcore','Hardcore','false',yn);field('white-list','Whitelist only','false',yn);field('view-distance','View distance','10');field('server-port','Port','25565')
-  const ram=el('input',{type:'number',value:s.ram,min:1}),auto=el('input',{type:'checkbox',checked:!!s.autoBackup})
-  body.append(el('label',{},'RAM in GB ',ram),el('label',{},auto,' Back up the world every time the server stops'),btn('Save options',async()=>{await call('options',n,Object.fromEntries(Object.entries(f).map(([k,i])=>[k,i.value])),{ram:ram.value,autoBackup:auto.checked});pop('Saved')},'p'),
+  const [ram,disk]=await resources(s.ram,s.disk),group=el('input',{value:s.group||''}),auto=el('input',{type:'checkbox',checked:!!s.autoBackup})
+  body.append(ram.box,disk.box,el('label',{},'Group ',group),el('label',{},auto,' Back up the world every time the server stops'),btn('Save options',async()=>{await call('options',n,Object.fromEntries(Object.entries(f).map(([k,i])=>[k,i.value])),{ram:ram.i.value,disk:disk.i.value,group:group.value.trim(),autoBackup:auto.checked});pop('Saved')},'p'),
    el('p',{},btn(s.bedrock?'Turn Bedrock off':'Allow Bedrock players',async()=>{await call('bedrock',n,!s.bedrock);await pop(s.bedrock?'Bedrock support removed.':'Geyser installed. Over playit, Bedrock needs playit Premium.');show()}),btn('Duplicate',async()=>{await call('copy',n,n.slice(0,27)+'-copy');pop('Server duplicated');nav()}),btn('Delete server',async()=>{if(await pop('Move '+n+', including its world and backups, to the trash?','Delete server','Cancel')){await call('delete',n);go()}})))}}
 api.on(async(n,t)=>{logs[n]=((logs[n]||'')+t).slice(-60000);const c=$('#con');if(c&&cur?.name===n){c.textContent=logs[n];c.scrollTop=1e9}
  const u=t.match(/https:\/\/playit\.gg\/claim\/[\w-]+/)?.[0];if(u&&seen[n]!==u){seen[n]=u;if(await pop('Connect '+n+' to playit: open the link, sign in and approve. playit then creates the tunnel.\n'+u,'Open link','Later'))call('link',u)}
- if(/playit\.gg:|Server stopped|joined the game|left the game/.test(t)&&cur?.name===n&&tab==='Overview')setTimeout(show,300)})
+ if(/playit\.gg:|Server stopped|joined the game|left the game/.test(t)&&cur?.name===n&&tab==='Overview')setTimeout(refresh,300)})
+const refresh=()=>{if(document.activeElement?.matches('input,textarea,select')||$('dialog').open)return;if(!cur)home();else if(cur.name&&tab==='Overview')show()}
+setInterval(refresh,60000)
 home()
 </script>

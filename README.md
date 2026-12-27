@@ -1,31 +1,36 @@
 # Climentrium
 
-Run Minecraft Java servers from your own PC on Windows or Linux, without port forwarding.
+Run Minecraft Java servers from your own PC (Windows or Linux), with an Android remote.
 
 ## Features
-- Paper, Purpur, Fabric and Vanilla servers
-- Home screen with status, players online and disk use
-- Console, file manager, player controls and server options
-- Modrinth plugin browser (Paper and Purpur)
-- Public address through playit.gg (Paper and Purpur)
-- Bedrock support with Geyser and Floodgate (Paper and Purpur)
-- World backups, automatic if you like, and server duplication
+- 4-step setup wizard with RAM and storage recommendations for your PC
+- Paper, Purpur, Fabric, Vanilla or your own server jar (type is detected)
+- A separate port for every server, local IP on each overview
+- Public address through playit.gg (Paper, Purpur and Bukkit-based jars)
+- Server groups, start all, player list refreshed every minute
+- Console, files, plugin browser, player controls, options, backups
+- Bedrock support with Geyser and Floodgate
+- Phone remote: status, start and stop from your own Wi-Fi
 
 ## Install
-**Java is required.** Minecraft 26.x needs Java 25 ([adoptium.net](https://adoptium.net)).
+Java is required on the PC (Minecraft 26.x needs Java 25: [adoptium.net](https://adoptium.net)).
 
-- **Windows:** run `Climentrium-Setup.exe`. It is unsigned: choose *More info*, then *Run anyway*.
-- **Ubuntu, Debian, Mint:** `sudo apt install ./climentrium_0.2.0_amd64.deb`
-- **Other Linux (x86-64):** extract `Climentrium-linux-x64.tar.gz` and run `./climentrium`
+| System | File | How |
+|---|---|---|
+| Windows | `Climentrium-Setup.exe` | Run it. Unsigned: *More info*, *Run anyway* |
+| Ubuntu / Debian | `climentrium_amd64.deb` | `sudo apt install ./climentrium_amd64.deb` |
+| Other Linux x86-64 | `Climentrium-linux-x64.tar.gz` | Extract, run `./climentrium` |
+| Android 7+ | `Climentrium-Remote.apk` | Allow installing from your browser, then open the file |
 
-## Quick start
-1. Click **New server**, choose a type and version, and accept the Minecraft EULA.
-2. On **Overview**, click **Go public with playit**.
-3. Open the link in the popup and approve it. Your address then appears on the overview.
+## Phone remote
+The Android app is a remote control; servers run on your PC. Click **Phone remote** on the home screen, type the shown address into the app, then the code. The connection is not encrypted, so use it only on a network you trust. Your firewall may ask to allow Climentrium.
 
-Bedrock over playit needs playit Premium.
+## Good to know
+- The storage budget is a warning, not a hard limit.
+- Bedrock over playit needs playit Premium.
+- Extra Bedrock servers use UDP 19133, 19134 and so on.
 
-## Build from source
-Download Electron 38.2.0 for your system, unpack it, and copy `main.js`, `preload.js`, `index.html`, `package.json`, `icon.png` and `icon.ico` into `resources/app`. On Windows, `installer.nsi` builds the installer from a folder named `dist` (`makensis installer.nsi`).
+## Build
+Desktop: copy `main.js`, `preload.js`, `index.html`, `remote.html`, `package.json`, `icon.png`, `icon.ico` into `resources/app` of Electron 38.2.0. Windows installer: `makensis installer.nsi`. Android sources are in `android/`; sign with your own key.
 
-Climentrium is not affiliated with Mojang, Microsoft or playit.gg.
+Not affiliated with Mojang, Microsoft or playit.gg.
