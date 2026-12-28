@@ -1,0 +1,1 @@
+package org.bukkit.plugin.java; public class JavaPlugin implements org.bukkit.plugin.Plugin{public void onEnable(){} public org.bukkit.Server getServer(){return null;} public java.io.File getDataFolder(){return null;}}

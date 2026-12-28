@@ -1,19 +1,14 @@
-# Climentrium 0.3.0
-
+# Climentrium 0.4.0
 ## New
-- Android remote app
-- Setup wizard with RAM and storage sliders
-- Custom server jars with type detection
-- Local IP address, server groups, start all
-- Player list updates every minute
-- New dark design
-
-## Fixed
-- Servers no longer share a port
-- Plugin search filters for plugins only
-- Added a fix for text boxes that sometimes ignored typing
-- Notice when software does not work with one-click playit
-
+- Android app that runs servers on the phone
+- Update check on start
+- Bedrock server (Windows, Linux)
+- Long setup wizard with world upload
+- Server import
+- Player list with skins and stats
+- Coloured "Managed with Climentrium" description and tab list text
+## Changed
+- Whitelist is off by default
+- Phone remote removed
 ## Known limits
-- The Android app controls your PC; it does not host servers
-- Tested only partly: no live server, playit tunnel or real phone yet
+- Early release, not all features are tested on real servers

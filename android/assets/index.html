@@ -1,0 +1,118 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Climentrium</title>
+<style>
+:root{--bg:#f3f3f3;--card:#fff;--line:#e5e5e5;--ink:#1b1b1b;--sub:#5d5d5d;--acc:#005fb8;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#202020;--card:#2b2b2b;--line:#383838;--ink:#fff;--sub:#c5c5c5;--acc:#60cdff;--on:#000}}
+*{box-sizing:border-box}body{margin:0;display:flex;height:100vh;background:var(--bg);color:var(--ink);font:14px "Segoe UI Variable Text","Segoe UI",sans-serif;color-scheme:light dark}
+nav{width:220px;padding:8px;overflow:auto}main{flex:1;overflow:auto;padding:24px 32px}h1{font:600 28px "Segoe UI Variable Display","Segoe UI";margin:0 0 16px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px;margin:2px}
+button:hover{border-color:var(--sub)}.p{background:var(--acc);color:var(--on)}
+nav button{display:block;width:100%;margin:2px 0;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:9px 12px}nav .on{background:var(--card);border-left-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.sub{color:var(--sub)}.big{font-size:28px;font-weight:600}img.i{width:48px;height:48px;border-radius:8px}label{display:block;margin:8px 0}
+pre,textarea{width:100%;height:45vh;overflow:auto;white-space:pre-wrap;background:var(--card);padding:12px;font-family:"Cascadia Mono",Consolas,monospace}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:420px;padding:24px}dialog::backdrop{background:#0007}
+:root{--bg:#0d1017;--card:#171c28;--line:#2a3245;--ink:#eef1f8;--sub:#98a3b8;--acc:#6ea8ff;--on:#07111f;color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1c2a4a,transparent),#0d1017;color-scheme:dark}nav{background:#0a0d13cc;border-right:1px solid var(--line)}
+.card{border-radius:14px;box-shadow:0 10px 30px #0006;transition:.2s}.grid>.card:hover{transform:translateY(-3px);border-color:var(--acc)}button,input,select{border-radius:8px;padding:8px 14px;transition:.15s}
+.p{background:linear-gradient(135deg,#6ea8ff,#8b7bff);border:0;font-weight:600}input[type=range]{width:100%;padding:0}.warn{border:1px solid #e5a53a;color:#ffcf73;border-radius:8px;padding:8px 12px;margin:8px 0}
+</style><script>const P={};let N=0
+window.ANDROID=1;const SLOW={create:'Creating server…',plugin:'Installing plugin…',playit:'Setting up playit…',bedrock:'Setting up Bedrock…',backup:'Backing up…',copy:'Duplicating…',start:'Starting server…'};let busy=0
+const veil=(t,soft)=>{let v=document.getElementById('veil');if(!v){v=document.createElement('div');v.id='veil';v.innerHTML='<div class="vc"><i class="spin"></i><div><b></b><div class="bar"><s></s></div></div></div>';document.body.append(v)}
+v.style.display=t?'flex':'none';if(!t)return;if(soft!==undefined)v.className=soft?'soft':'';v.querySelector('b').textContent=t
+const m=t.match(/(\d+) MB of (\d+) MB/),bar=v.querySelector('.bar');bar.className=m?'bar':'bar run';bar.firstChild.style.width=m?100*m[1]/m[2]+'%':''}
+window.__progress=t=>busy&&veil(t)
+window.api={call:(f,...a)=>new Promise((ok,no)=>{const slow=SLOW[f];if(slow){busy++;veil(slow,f==='start')}const end=g=>x=>{if(slow&&!--busy)veil('');g(x)};P[++N]=[end(ok),end(no)];droid.call(''+N,f,JSON.stringify(a))}),on:f=>window.__log=f}
+window.__cb=(i,ok,v)=>{const x=JSON.parse(v)[0];P[i][ok?0:1](ok?x:Error(x));delete P[i]}
+Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>api.call('clip',t)}})</script>
+<style>body{flex-direction:column}nav{width:100%;display:flex;gap:4px;overflow-x:auto;flex:none;border:0;border-bottom:1px solid var(--line);align-items:center}nav button,nav p{white-space:nowrap;width:auto;flex:none;margin:0}main{padding:16px}h1{font-size:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}button{min-height:40px}pre{font-size:11px}#veil{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:#070a10b3;backdrop-filter:blur(6px);padding:24px}
+#veil.soft{inset:auto 0 0 0;background:none;backdrop-filter:none;pointer-events:none}
+.vc{display:flex;gap:16px;align-items:center;width:100%;max-width:340px;background:#171c28;border:1px solid #2a3245;border-radius:18px;padding:20px;box-shadow:0 16px 40px #000a}.vc>div{flex:1}
+.spin{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #2a3245;border-top-color:#8b7bff;animation:sp .8s linear infinite}
+.bar{height:6px;border-radius:6px;background:#2a3245;margin-top:12px;overflow:hidden}.bar s{display:block;height:100%;background:linear-gradient(90deg,#6ea8ff,#8b7bff);transition:width .3s}.bar.run s{width:40%;animation:run 1.2s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(1turn)}}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+</style>
+<nav></nav><main></main><dialog></dialog>
+<script>
+const $=s=>document.querySelector(s),logs={},seen={};let cur,tab='Overview',dir=''
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+const txt=(t,c,tag='div')=>el(tag,{textContent:t,className:c||''})
+const pop=(msg,ok='OK',cancel)=>new Promise(r=>{const d=$('dialog'),done=v=>{d.close();r(v)};d.oncancel=()=>r(false);d.replaceChildren(el('p',{textContent:msg}),btn(ok,()=>done(true),'p'),...(cancel?[btn(cancel,()=>done(false))]:[]));if(!d.open)d.showModal()})
+const call=async(...a)=>{try{return await api.call(...a)}catch(e){pop(e.message.replace(/^.*?Error: /,''));throw e}}
+const btn=(t,f,c='')=>el('button',{textContent:t,className:c,onclick:async e=>{const b=e.target;b.disabled=true;try{await f()}finally{b.disabled=false}}})
+const mb=b=>b>1e9?(b/1e9).toFixed(1)+' GB':Math.round(b/1e6)+' MB'
+const go=(s,t='Overview')=>{cur=s;tab=t;dir='';return s?show():home()}
+async function nav(){const l=await call('list'),item=(t,f,on)=>btn(t,f,on?'on':'')
+ $('nav').replaceChildren(el('p',{},el('img',{src:'icon.png',width:28,align:'middle'}),' Climentrium'),item('Home',()=>go(),!cur),item('New server',create),...l.map(s=>item((s.running?'● ':'○ ')+s.name,()=>go(s),cur?.name===s.name)));return l}
+const NOPLAYIT='playit one-click setup will not work with this software. It needs a Paper, Purpur or other Bukkit-based server.'
+const slider=(label,val,max,rec,safe,unit)=>{const i=el('input',{type:'range',min:1,max,value:val}),out=txt(''),up=()=>{out.textContent=`${label}: ${i.value} ${unit}. Recommended ${rec}, safe up to ${safe}.`+(+i.value>safe?' Too high for this PC.':'');out.className=+i.value>safe?'warn':''};i.addEventListener('input',up);up();return{i,box:el('label',{},out,i)}}
+const resources=async(ram,disk)=>{const y=await call('system'),rs=Math.max(1,y.ram-3),ds=Math.max(1,y.disk-10)
+ return[slider('RAM',ram||Math.min(8,Math.max(2,Math.round(y.ram/4))),y.ram,Math.min(8,Math.max(2,Math.round(y.ram/4)))+' GB',rs,'GB'),slider('Storage budget',disk||Math.min(10,ds),Math.max(1,y.disk),Math.min(10,ds)+' GB',ds,'GB')]}
+async function startAll(l){const y=await call('system'),off=l.filter(s=>!s.running),need=l.reduce((a,s)=>a+s.ram,0)
+ if(need>y.ram-3&&!await pop(`These servers need ${need} GB of your ${y.ram} GB RAM. Start anyway?`,'Start','Cancel'))return
+ for(const s of off)await call('start',s.name);home()}
+async function home(){cur=null;const l=await nav(),stat=(k,v)=>el('div',{className:'card'},txt(k,'sub'),txt(v,'big'))
+ const card=s=>el('div',{className:'card'},txt(s.name,'','h3'),txt((s.kind||s.type)+' '+s.version+', '+s.ram+' GB RAM','sub'),txt(s.running?'● Running, '+s.players.length+' online':'○ Stopped'),txt(s.address||'Port '+s.port,'sub'),s.size>(s.disk||10)*1e9?txt('Over storage budget','warn'):'',btn('Manage',()=>go(s),'p'),btn(s.running?'Stop':'Start',async()=>{await(s.running?call('cmd',s.name,'stop'):call('start',s.name));home()}))
+ const groups=[...new Set(l.map(s=>s.group||''))].sort()
+ $('main').replaceChildren(txt('Your servers','','h1'),el('div',{className:'grid'},stat('Running',l.filter(s=>s.running).length+' of '+l.length),stat('Players online',l.reduce((a,s)=>a+s.players.length,0)),stat('Disk used',mb(l.reduce((a,s)=>a+s.size,0)))),
+  btn('Turn all servers on',()=>startAll(l),'p'),btn('Import server',importServer),
+  ...groups.flatMap(g=>{const m=l.filter(s=>(s.group||'')===g);return[g?el('h2',{},g+' ',btn('Start group',()=>startAll(m))):'',el('div',{className:'grid'},...m.map(card))]}),l.length?'':btn('Create your first server',create,'p'))}
+const MOTD='&bManaged with &9Climentrium',col=t=>t.replace(/&([0-9a-fk-or])/gi,'§$1')
+async function importServer(){const name=el('input',{placeholder:'Name for the imported server'});$('main').replaceChildren(txt('Import a server','','h1'),el('div',{className:'card'},txt(window.ANDROID?'Choose a zip of your server folder.':'Choose your existing server folder. It is copied, the original stays.','sub'),name,btn('Import',async()=>{if(await call('import',name.value))go((await call('list')).find(s=>s.name===name.value))},'p'),btn('Cancel',home)))}
+const F={},fld=(k,label,d,opts)=>{let i;if(typeof d==='boolean')i=el('input',{type:'checkbox',checked:d});else if(opts)i=el('select',{},...opts.map(o=>el('option',{textContent:o})));else i=el('input');if(typeof d!=='boolean')i.value=d;F[k]=i;return el('label',{},typeof d==='boolean'?i:label+' ',typeof d==='boolean'?' '+label:i)}
+const val=k=>F[k].type==='checkbox'?F[k].checked:F[k].value
+async function create(){cur={name:''};await nav()
+ const name=el('input',{placeholder:'Server name'}),group=el('input',{placeholder:'Group (optional)'}),type=el('select',{},...['paper','purpur','fabric','vanilla','custom',...(window.ANDROID?[]:['bedrock'])].map(x=>el('option',{textContent:x}))),ver=el('select'),own=el('input',{placeholder:'Minecraft version (optional)'}),note=el('div'),[ram,disk]=await resources();let jar,step=0
+ const warn=()=>{const t=type.value,bad=t==='custom'?jar&&!jar.playit:['fabric','vanilla','bedrock'].includes(t);note.replaceChildren(jar&&t==='custom'?txt('Detected: '+jar.kind):'',bad?txt(t==='bedrock'?'This is the official Bedrock server. playit one-click, plugins and the tab list do not work with it.':NOPLAYIT+' Plugins and the tab list are not available either.','warn'):'')}
+ const choose=btn('Choose jar file',async()=>{jar=await call('pick')||jar;warn()}),wname=txt('No world chosen: a new one is generated.','sub'),wbtn=btn('Upload world (.zip)',async()=>{const n=await call('pickWorld');if(n){F.world.checked=true;wname.textContent='World: '+(n===true?'selected':n)}})
+ type.onchange=async()=>{const t=type.value,c=t==='custom';ver.hidden=c;own.hidden=choose.hidden=!c;warn();if(c)return;ver.replaceChildren();const v=await call('versions',t);if(t===type.value)ver.replaceChildren(...v.map(x=>el('option',{textContent:x})))}
+ const yes=(k,l,d=false)=>fld(k,l,d)
+ const pages=[['Name your server',name,group],['Choose software',type,ver,own,choose,note],['Resources',ram.box,disk.box],
+ ['World',wbtn,wname,yes('world','Use the uploaded world'),fld('level-seed','Seed (optional)',''),fld('level-type','World type','normal',['normal','flat','large_biomes','amplified'])],
+ ['Gameplay',fld('gamemode','Game mode','survival',['survival','creative','adventure']),fld('difficulty','Difficulty','easy',['peaceful','easy','normal','hard']),yes('hardcore','Hardcore'),fld('max-players','Max players','20'),fld('view-distance','View distance','10'),fld('simulation-distance','Simulation distance','10'),fld('spawn-protection','Spawn protection radius','16'),yes('allow-flight','Allow flight'),yes('enable-command-block','Command blocks'),yes('allow-nether','Nether',true)],
+ ['Appearance and access',fld('motd','Description (& for colours)',MOTD),yes('tab','Show text in the tab list',true),fld('tabText','Tab list text',MOTD),yes('wl','Whitelist only'),yes('playit','Set up playit (public address)'),yes('bedrock','Let Bedrock players join (Geyser)'),yes('autoBackup','Back up when the server stops',true)],
+ ['Finish',txt('','sub'),yes('eula','I accept the Minecraft EULA (aka.ms/MinecraftEULA)')]]
+ const box=el('div',{className:'card'}),draw=()=>{if(step===6)pages[6][1].textContent=`${name.value}: ${type.value} ${type.value==='custom'?own.value:ver.value}, ${ram.i.value} GB RAM, ${val('gamemode')}, ${val('difficulty')}, ${val('max-players')} players`
+  box.replaceChildren(txt('Step '+(step+1)+' of '+pages.length,'sub'),...pages[step].map((x,i)=>i?x:txt(x,'','h2')),el('p',{},step?btn('Back',()=>{step--;draw()}):'',btn(step<6?'Next':'Create server',next,'p')))}
+ const next=async()=>{if(step===0&&!/^[\w-]{1,32}$/.test(name.value))return pop('Use letters, numbers, - or _ for the name')
+  if(step===1&&(type.value==='custom'?!jar:!ver.value))return pop(type.value==='custom'?'Choose a jar file first':'Wait for the version list')
+  if(step<6){step++;return draw()}
+  const n=name.value,c=type.value==='custom',b=type.value==='bedrock',p={}
+  for(const k of['level-seed','level-type','gamemode','difficulty','hardcore','max-players','view-distance','simulation-distance','spawn-protection','allow-flight','enable-command-block','allow-nether'])p[k]=val(k)
+  if(b){p['server-name']=col(val('motd'));p['allow-list']=val('wl');p['level-type']=val('level-type')==='flat'?'FLAT':'DEFAULT'}else{p.motd=col(val('motd'));p['white-list']=val('wl');p['enforce-whitelist']=val('wl')}
+  await call('create',{name:n,type:type.value,version:c?own.value.trim():ver.value,ram:ram.i.value,disk:disk.i.value,group:group.value.trim(),eula:val('eula'),kind:c?jar.kind:'',playitOk:c&&jar.playit,props:p,world:val('world'),tab:val('tab'),tabText:col(val('tabText')),playit:val('playit'),bedrock:val('bedrock'),autoBackup:val('autoBackup')});go((await call('list')).find(s=>s.name===n))}
+ $('main').replaceChildren(txt('New server','','h1'),box);draw();type.onchange()}
+async function players(s,body){const n=s.name,b=s.type==='bedrock',list=await call('players',n),q=x=>/\s/.test(x)?'"'+x+'"':x
+ const acts=b?[['Op','op'],['Remove op','deop'],['Allow','allowlist add'],['Kick','kick']]:[['Op','op'],['Remove op','deop'],['Allow','whitelist add'],['Kick','kick'],['Ban','ban'],['Unban','pardon']]
+ if(!list.length)body.append(txt('Nobody has joined yet. Players appear here after their first visit.','sub'))
+ for(const p of list)body.append(el('div',{className:'card',style:'margin:8px 0'},el('img',{className:'i',src:'https://mc-heads.net/avatar/'+encodeURIComponent(p.name)+'/48',alt:'',onerror:e=>{e.target.onerror=null;e.target.src='icon.png'},style:'float:left;margin-right:12px'}),txt((p.online?'● ':'○ ')+p.name,'','b'),txt([p.op&&'Operator',p.listed&&'Whitelisted',p.banned&&'Banned'].filter(Boolean).join(', ')||(p.online?'Online':'Offline'),'sub'),txt(p.stats?`${p.stats.hours} h played, ${p.stats.deaths} deaths, ${p.stats.kills} mob kills`:'No stats yet','sub'),el('div',{style:'clear:both'},...acts.map(([t,c])=>btn(t,async()=>{await call('cmd',n,c+' '+q(p.name));setTimeout(show,1000)})))))}
+async function show(){const l=await nav(),s=l.find(x=>x.name===cur.name);if(!s)return home();cur=s;const n=s.name,body=el('div',{className:'card'}),plug=s.canPlayit,ip=(await call('system')).ip
+ $('main').replaceChildren(txt(n,'','h1'),btn('Start',async()=>{await call('start',n);show()},'p'),btn('Stop',()=>call('cmd',n,'stop')),btn('Restart',async()=>{await call('cmd',n,'stop');const t=setInterval(async()=>{if(!(await call('list')).find(x=>x.name===n)?.running){clearInterval(t);await call('start',n);if(cur?.name===n)show()}},2000)}),
+  el('p',{},...['Overview','Console','Files',...(s.type==='bedrock'?[]:['Plugins']),'Players','Options'].map(t=>btn(t,()=>{tab=t;dir='';show()},t===tab?'p':''))),body)
+ if(tab==='Overview'){body.append(txt(s.running?'Running for '+Math.floor((Date.now()-s.since)/60000)+' min':'Stopped','big'),txt(s.type+' '+s.version+', '+s.ram+' GB RAM, '+mb(s.size),'sub'),txt('Online: '+(s.players.join(', ')||'nobody')),txt('Local address (same Wi-Fi)','','h3'),txt(ip+':'+s.port,'big'),btn('Copy local address',()=>navigator.clipboard.writeText(ip+':'+s.port)),txt('Public address','','h3'),txt(s.address||(s.playit?'Waiting for playit. Start the server and approve the link.':'Not set up'),'big'))
+  if(s.address)body.append(btn('Copy address',()=>navigator.clipboard.writeText(s.address)))
+  if(!plug)body.append(txt(NOPLAYIT,'warn'))
+  else if(!s.playit)body.append(btn('Go public with playit',async()=>{await call('playit',n);if(s.running)await pop('playit is installed. Restart the server to get your link.');else{await call('start',n);tab='Console'}show()},'p'))
+  body.append(el('p',{},btn('Back up world',async()=>{await call('backup',n);pop('World backed up')})))}
+ if(tab==='Console'){const c=el('input',{placeholder:'Type a command, press Enter',style:'width:100%',onkeydown:async e=>{if(e.key==='Enter'){await call('cmd',n,c.value);c.value=''}}});body.append(el('pre',{id:'con',textContent:logs[n]||''}),c);$('#con').scrollTop=1e9}
+ if(tab==='Files'){if(dir)body.append(btn('Up',()=>{dir=dir.split('/').slice(0,-1).join('/');show()}))
+  for(const f of await call('files',n,dir)){const p=dir?dir+'/'+f.name:f.name;body.append(el('div',{},btn((f.dir?'📁 ':'📄 ')+f.name,async()=>{if(f.dir){dir=p;return show()}const t=el('textarea',{value:await call('read',n,p)});body.replaceChildren(txt(p,'','h3'),t,btn('Save file',async()=>{await call('write',n,p,t.value);show()},'p'),btn('Cancel',show))}),btn('Delete',async()=>{if(await pop('Delete '+f.name+' permanently?','Delete','Cancel')){await call('remove',n,p);show()}})))}}
+ if(tab==='Plugins'){if(!plug)return body.append(txt('Plugins need a Paper or Purpur server.'))
+  const q=el('input',{placeholder:'Search Modrinth plugins',onkeydown:e=>e.key==='Enter'&&find()}),out=el('div',{className:'grid'})
+  const find=async()=>out.replaceChildren(...(await call('search',q.value)).map(h=>el('div',{className:'card'},el('img',{className:'i',src:h.icon_url||'icon.png',alt:''}),txt(h.title,'','h3'),txt(h.description,'sub'),txt(h.downloads.toLocaleString()+' downloads','sub'),btn('Install',async()=>{await call('plugin',n,h.project_id);pop(h.title+' installed. Restart the server to load it.')},'p'))))
+  body.append(q,btn('Search',find),out);find()}
+ if(tab==='Players')await players(s,body)
+ if(tab==='Options'){const v=await call('props',n),f={},field=(k,label,d,opts)=>{const i=opts?el('select',{},...opts.map(o=>el('option',{textContent:o}))):el('input');i.value=v[k]??d;f[k]=i;body.append(el('label',{},label+' ',i))},yn=['false','true']
+  field(s.type==='bedrock'?'server-name':'motd','Description (& for colours)',MOTD);for(const k in f)f[k].value=f[k].value.replace(/§/g,'&');field('max-players','Max players','20');field('difficulty','Difficulty','easy',['peaceful','easy','normal','hard']);field('gamemode','Game mode','survival',['survival','creative','adventure','spectator']);field('hardcore','Hardcore','false',yn);field('white-list','Whitelist only','false',yn);field('view-distance','View distance','10');field('server-port','Port','25565')
+  const [ram,disk]=await resources(s.ram,s.disk),group=el('input',{value:s.group||''}),auto=el('input',{type:'checkbox',checked:!!s.autoBackup}),tabOn=el('input',{type:'checkbox',checked:!!s.tab}),tabText=el('input',{value:(s.tabText||col(MOTD)).replace(/§/g,'&')})
+  body.append(ram.box,disk.box,el('label',{},'Group ',group),plug?el('label',{},tabOn,' Show text in the tab list ',tabText):'',el('label',{},auto,' Back up the world every time the server stops'),btn('Save options',async()=>{await call('options',n,Object.fromEntries(Object.entries(f).map(([k,i])=>[k,col(i.value)])),{ram:ram.i.value,disk:disk.i.value,group:group.value.trim(),autoBackup:auto.checked});if(plug)await call('tab',n,tabOn.checked,col(tabText.value));pop('Saved. Restart the server to apply.')},'p'),
+   el('p',{},btn(s.bedrock?'Turn Bedrock off':'Allow Bedrock players',async()=>{await call('bedrock',n,!s.bedrock);await pop(s.bedrock?'Bedrock support removed.':'Geyser installed. Over playit, Bedrock needs playit Premium.');show()}),btn('Duplicate',async()=>{await call('copy',n,n.slice(0,27)+'-copy');pop('Server duplicated');nav()}),btn('Delete server',async()=>{if(await pop('Delete '+n+', including its world and backups, permanently?','Delete server','Cancel')){await call('delete',n);go()}})))}}
+api.on(async(n,t)=>{logs[n]=((logs[n]||'')+t).slice(-60000);const c=$('#con');if(c&&cur?.name===n){c.textContent=logs[n];c.scrollTop=1e9}
+ const u=t.match(/https:\/\/playit\.gg\/claim\/[\w-]+/)?.[0];if(u&&seen[n]!==u){seen[n]=u;if(await pop('Connect '+n+' to playit: open the link, sign in and approve. playit then creates the tunnel.\n'+u,'Open link','Later'))call('link',u)}
+ if(/playit\.gg:|Server stopped|joined the game|left the game/.test(t)&&cur?.name===n&&tab==='Overview')setTimeout(refresh,300)})
+const refresh=()=>{if(document.activeElement?.matches('input,textarea,select')||$('dialog').open)return;if(!cur)home();else if(cur.name&&tab==='Overview')show()}
+setInterval(refresh,60000)
+home()
+const VERSION='0.4.0'
+;(async()=>{try{const r=await(await fetch('https://api.github.com/repos/7julian8/climentrium/releases/latest')).json(),v=(r.tag_name+' '+r.name).match(/\d+\.\d+\.\d+/)?.[0],num=x=>x.split('.').reduce((a,b)=>a*1000+ +b,0)
+ if(v&&num(v)>num(VERSION)&&await pop('Climentrium '+v+' is available. You have '+VERSION+'.','Open download page','Later'))call('link',r.html_url)}catch{}})()
+</script>
